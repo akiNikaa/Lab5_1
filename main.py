@@ -1,5 +1,5 @@
 from collections.abc import Iterable, Iterator
-import random
+
 
 class Plansza:
     def __init__(self, pozycje: tuple[int, ...] | list[int] = (), rozmiar: int = 8) -> None:
@@ -54,10 +54,17 @@ class Plansza:
     def z_nowa_krolowa(self, kolumna: int) -> "Plansza":
         return Plansza(self.pozycje + (kolumna,), rozmiar=self.rozmiar)
 
-def losowe_rozdanie(rozmiar: int = 8, ile_krolowych: int = 3) -> Plansza:
-    ile = max(0, min(ile_krolowych, rozmiar))
-    pozycje = tuple(random.randrange(rozmiar) for _ in range(ile))
-    return Plansza(pozycje=pozycje, rozmiar=rozmiar)
+
+def wczytaj_pozycje() -> tuple[int, ...] | None:
+    tekst = input("Podaj kolumny królowych po przecinku (np. 1, 3, 0, 2 lub Enter dla pustej): ").strip()
+    if tekst == "":
+        return ()
+    try:
+        return tuple(int(element.strip()) for element in tekst.split(","))
+    except ValueError:
+        print("Niepoprawny format. Podaj liczby całkowite oddzielone przecinkami.")
+        return None
+
 
 def wykonaj_przypadki_testowe() -> None:
     print("\n--- 1. Pusta plansza ---")
@@ -91,23 +98,27 @@ def wykonaj_przypadki_testowe() -> None:
             print("next(): StopIteration")
             break
 
+
 def main() -> None:
     while True:
-        print("\n1 - losowe rozdanie")
+        print("\n1 - ustaw królowe")
         print("2 - wykonaj przypadki testowe")
         print("3 - zakończ")
 
         wybor = input("Wybierz opcję: ").strip()
 
         if wybor == "1":
-            print()
-            print(losowe_rozdanie(rozmiar=8, ile_krolowych=3))
+            pozycje = wczytaj_pozycje()
+            if pozycje is not None:
+                print()
+                print(Plansza(pozycje=pozycje))
         elif wybor == "2":
             wykonaj_przypadki_testowe()
         elif wybor == "3":
             break
         else:
             print("Niepoprawny wybór.")
+
 
 if __name__ == "__main__":
     main()
